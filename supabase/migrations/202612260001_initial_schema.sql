@@ -105,10 +105,14 @@ drop policy if exists "Members create own RSVPs" on public.event_rsvps;
 create policy "Members create own RSVPs" on public.event_rsvps for insert to authenticated
   with check (user_id = (select auth.uid()) and exists (
     select 1 from public.profiles where id = (select auth.uid()) and active = true
+  ) and exists (
+    select 1 from public.events where id = event_id and status = 'published'
   ));
 drop policy if exists "Members update own RSVPs" on public.event_rsvps;
 create policy "Members update own RSVPs" on public.event_rsvps for update to authenticated
-  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()) and exists (
+    select 1 from public.profiles where id = (select auth.uid()) and active = true
+  ));
 drop policy if exists "Members delete own RSVPs" on public.event_rsvps;
 create policy "Members delete own RSVPs" on public.event_rsvps for delete to authenticated
   using (user_id = (select auth.uid()));

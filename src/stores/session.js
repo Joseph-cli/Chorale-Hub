@@ -23,7 +23,7 @@ export async function initializeSession() {
       const { data, error } = await supabase.auth.getSession()
       if (error) throw error
       user.value = data.session?.user ?? null
-      await loadProfile(user.value)
+      await loadProfile(user.value).catch(() => { profile.value = null })
       supabase.auth.onAuthStateChange((_event, session) => {
         user.value = session?.user ?? null
         queueMicrotask(() => loadProfile(user.value).catch(() => { profile.value = null }))
